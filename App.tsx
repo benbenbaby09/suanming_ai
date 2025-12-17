@@ -7,7 +7,7 @@ import { performReading, generateSpeech } from './services/geminiService';
 import { getConfig } from './services/configService';
 import { UI_TEXT } from './constants';
 import { AdminPanel } from './components/AdminPanel';
-import { Camera, Hand, ScanFace, X, ChevronRight, Star, AlertCircle, RefreshCcw, Compass, Calendar, Upload, Clock, ShoppingBag, Gem, ArrowRight, Lock, Volume2, Square, User, Mic, Minimize2, MessageSquare, CreditCard, CheckCircle2, Loader2, ArrowLeft, Truck, ShieldCheck, Settings } from 'lucide-react';
+import { Camera, Hand, ScanFace, X, ChevronRight, Star, AlertCircle, RefreshCcw, Compass, Calendar, Upload, Clock, ShoppingBag, Gem, ArrowRight, Lock, Volume2, Square, User, Mic, Minimize2, MessageSquare, CreditCard, CheckCircle2, Loader2, ArrowLeft, Truck, ShieldCheck, Settings, Quote } from 'lucide-react';
 
 const App = () => {
   const [language, setLanguage] = useState<Language>('zh');
@@ -780,6 +780,18 @@ const App = () => {
                        {result.summary}
                      </p>
                   </div>
+
+                  {/* Master's Advice - Moved Here */}
+                  <div className="bg-gradient-to-br from-amber-950/40 to-orange-900/20 border border-amber-500/20 rounded-xl p-5 text-center relative overflow-hidden">
+                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+                     <h4 className="text-amber-400 font-serif text-lg mb-3 flex items-center justify-center gap-2 relative z-10">
+                        <Quote className="w-4 h-4 rotate-180" /> {t.result.headers.advice}
+                     </h4>
+                     <p className="text-amber-100/90 text-sm font-medium leading-relaxed italic relative z-10">
+                       "{result.advice}"
+                     </p>
+                  </div>
+
                   {result.lucky_item && (
                     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent border border-amber-500/30 p-1">
                       <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg">
@@ -853,13 +865,6 @@ const App = () => {
                       {t.result.premiumBtn}
                     </Button>
                   </div>
-                   <div className="bg-gradient-to-br from-amber-950/40 to-orange-900/20 border border-amber-500/20 rounded-xl p-5 text-center relative overflow-hidden">
-                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
-                     <h4 className="text-amber-400 font-serif text-lg mb-3 relative z-10">{t.result.headers.advice}</h4>
-                     <p className="text-amber-100/90 text-sm font-medium leading-relaxed italic relative z-10">
-                       "{result.advice}"
-                     </p>
-                   </div>
                    <Button variant="outline" fullWidth onClick={resetApp}>
                      {t.result.retryBtn}
                    </Button>

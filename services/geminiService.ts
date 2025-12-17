@@ -39,6 +39,7 @@ export const performReading = async (
 ): Promise<AnalysisResult> => {
   try {
     // 1. Load Configuration (Prompts & Products)
+    // Always load the latest config from storage to ensure "Immediate Effect" after admin changes
     const config = getConfig(language);
     let userContent: any[] = [];
     
@@ -70,34 +71,14 @@ export const performReading = async (
       const isMale = baziData.gender === 'male';
       const genderStr = isMale ? (language === 'ja' ? '男性' : '男性 (乾造)') : (language === 'ja' ? '女性' : '女性 (坤造)');
       
-      let promptText = "";
-      
-      // Use custom Bazi prompt logic, or default to constructed logic if user hasn't fully overridden it in a specific way
-      if (language === 'ja') {
-        promptText = `以下の${genderStr}の四柱推命（八字）詳細分析を行ってください。
-        生年月日：${baziData.birthDate}
-        出生時間：${baziData.birthTime}
+      // Construct the data header
+      const dataHeader = language === 'ja'
+        ? `【分析対象】\n性別：${genderStr}\n生年月日：${baziData.birthDate}\n出生時間：${baziData.birthTime}\n\n【分析指示】\n`
+        : `【分析对象】\n性别：${genderStr}\n出生日期：${baziData.birthDate}\n出生时间：${baziData.birthTime}\n\n【分析指令】\n`;
 
-        以下の論理で厳密に分析してください：
-        1. 【陰陽と強弱】：日干を特定し、月令、身強/身弱、喜用神を判定。
-        2. 【五行バランス】：金木水火土の過不足。
-        3. 【運勢】：${isMale ? '妻財、子供（官殺）、仕事' : '夫（官殺）、子供（食傷）、財運'}。
-        4. 【欠点の指摘】：性格の欠点、人生の危機を率直に指摘。
-        5. 【開運アイテム】：在庫リストから選択。`;
-      } else {
-        promptText = `请对以下${genderStr}进行深度八字分析：
-        出生日期：${baziData.birthDate}
-        出生时间：${baziData.birthTime}
-
-        严格遵循：
-        1. 【阴阳强弱】：定日元，判令地势，定身强身弱及喜用神。
-        2. 【五行分析】：金木水火土平衡分析。
-        3. 【六亲】：${isMale ? '妻财、子嗣、事业' : '夫星、子嗣、财运'}。
-        4. 【直言弊端】：直言缺点、弱点、灾祸。一针见血。
-        5. 【改命配饰】：必须从【库存列表】中选择法物。`;
-      }
+      // CRITICAL: Use the config prompt instead of hardcoded logic so Admin Panel changes take effect.
+      const promptText = dataHeader + config.prompts.bazi + additionalContext;
       
-      promptText += additionalContext;
       userContent = [{ text: promptText }];
 
     } else if (imageFile) {
@@ -139,16 +120,6 @@ export const performReading = async (
     const cleanText = cleanJson(text);
     const result = JSON.parse(cleanText) as AnalysisResult;
     
-    // Post-processing: If AI selected a product, try to match it with our inventory to get the Image URL
-    if (result.lucky_item && config.products) {
-        // Simple fuzzy match
-        const matchedProduct = config.products.find(p => 
-            p.name.includes(result.lucky_item.name) || result.lucky_item.name.includes(p.name)
-        );
-        // We could attach the matched image url here if AnalysisResult had that field, 
-        // but currently we handle image lookup in the UI via the same logic.
-    }
-
     return result;
 
   } catch (error) {
